@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>排队别乱动：社死高峰</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <section id="startScreen" class="screen active card">
+      <p class="eyebrow">微信短局翻车挑战</p>
+      <h1>排队别乱动：社死高峰</h1>
+      <p class="lead">每波只能左右切一格，别被尴尬事件贴脸，也别在同一列磨蹭到社死。</p>
+      <div class="best-box">
+        <p>最高分：<strong id="bestScoreStart">0</strong></p>
+        <p>最久存活：<strong id="bestTimeStart">0.0s</strong></p>
+      </div>
+      <ul class="tips">
+        <li>蓝色块 = 立刻翻车</li>
+        <li>浅色块 = 下一波可能塌房</li>
+        <li>同一列停太久会被围观值拉满</li>
+      </ul>
+      <button id="startBtn" class="btn primary">开挤！</button>
+    </section>
+
+    <section id="gameScreen" class="screen card">
+      <header class="hud">
+        <div class="stat"><span>时间</span><strong id="timeValue">0.0s</strong></div>
+        <div class="stat"><span>波次</span><strong id="waveValue">0</strong></div>
+        <div class="stat"><span>得分</span><strong id="scoreValue">0</strong></div>
+        <div class="stat"><span>最高</span><strong id="bestScoreGame">0</strong></div>
+      </header>
+
+      <div class="status-row">
+        <div class="meter-wrap">
+          <span>围观值</span>
+          <div class="meter"><i id="crowdMeter"></i></div>
+          <span id="crowdText">0/2</span>
+        </div>
+        <div id="buffBadge" class="badge">状态：无</div>
+      </div>
+
+      <div id="board" class="board" aria-label="游戏棋盘"></div>
+
+      <div class="controls">
+        <button id="leftBtn" class="btn ctrl" aria-label="向左移动">← 左挪</button>
+        <button id="rightBtn" class="btn ctrl" aria-label="向右移动">右挪 →</button>
+      </div>
+
+      <p id="toast" class="toast" aria-live="polite"></p>
+    </section>
+
+    <section id="endScreen" class="screen card">
+      <p class="eyebrow">本局翻车报告</p>
+      <h2 id="endTitle">你被地铁门教育了</h2>
+      <div class="result-grid">
+        <p>存活：<strong id="finalTime">0.0s</strong></p>
+        <p>波次：<strong id="finalWave">0</strong></p>
+        <p>得分：<strong id="finalScore">0</strong></p>
+        <p>最高分：<strong id="bestScoreEnd">0</strong></p>
+      </div>
+      <p id="finalReason" class="reason"></p>
+      <textarea id="shareText" readonly></textarea>
+      <div class="action-row">
+        <button id="copyBtn" class="btn secondary">复制战绩文案</button>
+        <button id="restartBtn" class="btn primary">再来一把</button>
+      </div>
+      <button id="backBtn" class="btn ghost">返回首页</button>
+    </section>
+  </main>
+
+  <div id="buffModal" class="modal" aria-hidden="true">
+    <div class="modal-card">
+      <p class="eyebrow">第 <span id="buffWaveText">0</span> 波补给</p>
+      <h3>3 选 1，快决定</h3>
+      <p class="countdown">倒计时：<strong id="buffCountdown">4</strong>s</p>
+      <div id="buffOptions" class="buff-options"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
