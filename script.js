@@ -9,6 +9,18 @@ const STORAGE_KEYS = {
   bestWave: "queue_best_wave_v1"
 };
 
+const safeStorage = (() => {
+  try {
+    const storage = window.localStorage;
+    const probeKey = "__queue_storage_probe__";
+    storage.setItem(probeKey, "1");
+    storage.removeItem(probeKey);
+    return storage;
+  } catch (err) {
+    return null;
+  }
+})();
+
 const screens = {
   start: document.getElementById("startScreen"),
   game: document.getElementById("gameScreen"),
@@ -153,16 +165,33 @@ function formatTime(ms) {
   return `${(ms / 1000).toFixed(1)}s`;
 }
 
+function readStoredNumber(key) {
+  if (!safeStorage) {
+    return 0;
+  }
+
+  const value = Number(safeStorage.getItem(key) || 0);
+  return Number.isFinite(value) ? value : 0;
+}
+
 function updateBestFromStorage() {
-  state.bestScore = Number(localStorage.getItem(STORAGE_KEYS.bestScore) || 0);
-  state.bestTime = Number(localStorage.getItem(STORAGE_KEYS.bestTime) || 0);
-  state.bestWave = Number(localStorage.getItem(STORAGE_KEYS.bestWave) || 0);
+  state.bestScore = readStoredNumber(STORAGE_KEYS.bestScore);
+  state.bestTime = readStoredNumber(STORAGE_KEYS.bestTime);
+  state.bestWave = readStoredNumber(STORAGE_KEYS.bestWave);
 }
 
 function persistBest() {
-  localStorage.setItem(STORAGE_KEYS.bestScore, String(state.bestScore));
-  localStorage.setItem(STORAGE_KEYS.bestTime, String(state.bestTime));
-  localStorage.setItem(STORAGE_KEYS.bestWave, String(state.bestWave));
+  if (!safeStorage) {
+    return;
+  }
+
+  try {
+    safeStorage.setItem(STORAGE_KEYS.bestScore, String(state.bestScore));
+    safeStorage.setItem(STORAGE_KEYS.bestTime, String(state.bestTime));
+    safeStorage.setItem(STORAGE_KEYS.bestWave, String(state.bestWave));
+  } catch (err) {
+    // Ignore storage write failures (private mode / quota / webview policy).
+  }
 }
 
 function updateBestUi() {
@@ -491,7 +520,7 @@ function openBuffModal() {
     btn.className = "buff-item";
     btn.type = "button";
     btn.innerHTML = `<strong>${index + 1}. ${buff.name}</strong><span>${buff.desc}</span>`;
-    btn.addEventListener("click", () => chooseBuff(buff.id));
+    bindPress(btn, () => chooseBuff(buff.id));
     buffOptionsEl.appendChild(btn);
   });
 
@@ -556,17 +585,38 @@ async function copyShareText() {
   }
 }
 
+function bindPress(el, handler) {
+  let lastTouchTime = 0;
+
+  el.addEventListener(
+    "touchend",
+    (event) => {
+      event.preventDefault();
+      lastTouchTime = Date.now();
+      handler(event);
+    },
+    { passive: false }
+  );
+
+  el.addEventListener("click", (event) => {
+    if (Date.now() - lastTouchTime < 450) {
+      return;
+    }
+    handler(event);
+  });
+}
+
 function bindEvents() {
-  startBtn.addEventListener("click", startGame);
-  restartBtn.addEventListener("click", startGame);
-  backBtn.addEventListener("click", () => {
+  bindPress(startBtn, startGame);
+  bindPress(restartBtn, startGame);
+  bindPress(backBtn, () => {
     showScreen("start");
     updateBestUi();
   });
 
-  leftBtn.addEventListener("click", () => movePlayer(-1));
-  rightBtn.addEventListener("click", () => movePlayer(1));
-  copyBtn.addEventListener("click", copyShareText);
+  bindPress(leftBtn, () => movePlayer(-1));
+  bindPress(rightBtn, () => movePlayer(1));
+  bindPress(copyBtn, copyShareText);
 
   window.addEventListener("keydown", (event) => {
     if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") {
@@ -588,11 +638,12 @@ function bindEvents() {
 }
 
 function init() {
+  resetGrid();
   updateBestFromStorage();
   updateBestUi();
   initBoard();
-  renderAll();
   bindEvents();
+  renderAll();
   showScreen("start");
 }
 
